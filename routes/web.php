@@ -1,20 +1,30 @@
 <?php
 
-use App\Http\Controllers\PlayerController;
 use App\Http\Controllers\QueueController;
-use App\Http\Controllers\SongController;
+use App\Http\Controllers\RoomController;
+use App\Http\Controllers\YouTubeController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [PlayerController::class, 'index'])->name('player.index');
-Route::get('/player/now-playing', [PlayerController::class, 'nowPlaying'])->name('player.now-playing');
+// Landing
+Route::get('/', [RoomController::class, 'landing'])->name('rooms.landing');
+Route::post('/rooms', [RoomController::class, 'store'])->name('rooms.store');
+Route::post('/rooms/join', [RoomController::class, 'join'])->name('rooms.join');
 
-Route::get('/songs', [SongController::class, 'index'])->name('songs.index');
-Route::get('/songs/search', [SongController::class, 'search'])->name('songs.search');
-Route::get('/songs/create', [SongController::class, 'create'])->name('songs.create');
-Route::post('/songs', [SongController::class, 'store'])->name('songs.store');
-Route::post('/songs/import-json', [SongController::class, 'importJson'])->name('songs.import-json');
-Route::delete('/songs/{song}', [SongController::class, 'destroy'])->name('songs.destroy');
+// Room (short URL for QR)
+Route::get('/r/{room:code}', [RoomController::class, 'show'])->name('rooms.show');
+Route::get('/r/{room:code}/now-playing', [RoomController::class, 'nowPlaying'])->name('rooms.now-playing');
+Route::post('/r/{room:code}/queue/add', [QueueController::class, 'add'])->name('rooms.queue.add');
+Route::post('/r/{room:code}/queue/next', [QueueController::class, 'next'])->name('rooms.queue.next');
+Route::delete('/r/{room:code}/queue/{queueItem}', [QueueController::class, 'remove'])->name('rooms.queue.remove');
 
-Route::post('/queue/add', [QueueController::class, 'add'])->name('queue.add');
-Route::post('/queue/next', [QueueController::class, 'next'])->name('queue.next');
-Route::delete('/queue/{queueItem}', [QueueController::class, 'remove'])->name('queue.remove');
+// YouTube search
+Route::get('/api/youtube/search', [YouTubeController::class, 'search'])->name('youtube.search');
+
+// Scoring
+Route::post('/r/{room:code}/queue/{queueItem}/rate', [QueueController::class, 'rate'])->name('rooms.queue.rate');
+Route::get('/r/{room:code}/leaderboard', [RoomController::class, 'leaderboard'])->name('rooms.leaderboard');
+
+// Popular songs
+Route::get('/api/popular-songs', [YouTubeController::class, 'popular'])->name('youtube.popular');
+
+

@@ -1,0 +1,130 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Room;
+use App\Models\QueueItem;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class RoomController extends Controller
+{
+    public function landing(): View
+    {
+        return view('rooms.landing');
+    }
+
+    public function store(Request $request): RedirectResponse|JsonResponse
+    {
+        $request->validate([
+            'name' => 'nullable|string|max:255',
+            'nickname' => 'required|string|max:50',
+        ]);
+
+        $room = Room::create([
+            'name' => $request->name,
+            'host_session' => session()->getId(),
+        ]);
+        session(['room_nickname' => $request->nickname]);
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'room' => ['code' => $room->code, 'url' => $room->url],
+            ]);
+        }
+
+        return redirect()->route('rooms.show', $room->code);
+    }
+
+    public function join(Request $request): RedirectResponse|JsonResponse
+    {
+        $request->validate([
+            'code' => 'required|string|size:6|exists:rooms,code',
+            'nickname' => 'required|string|max:50',
+        ]);
+
+        $room = Room::where('code', strtoupper($request->code))->firstOrFail();
+        session(['room_nickname' => $request->nickname]);
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'room' => ['code' => $room->code, 'url' => $room->url],
+            ]);
+        }
+
+        return redirect()->route('rooms.show', $room->code);
+    }
+
+    public function show(Request $request, Room $room): View
+    {
+        $current = QueueItem::playing()->forRoom($room)->with('song')->first();
+        $queue = QueueItem::waiting()->forRoom($room)->with('song')->get();
+
+        $isHost = session()->getId() === $room->host_session;
+
+        return view('rooms.show', compact('room', 'current', 'queue', 'isHost'));
+    }
+
+    public function nowPlaying(Request $request, Room $room): array
+    {
+        $current = QueueItem::playing()->forRoom($room)->with('song')->first();
+
+        if (!$current) {
+            $current = QueueItem::waiting()->forRoom($room)->with('song')->orderBy('position')->first();
+            if ($current) {
+                $current->update(['status' => 'playing']);
+            }
+        }
+
+        $queue = QueueItem::waiting()->forRoom($room)->with('song')->orderBy('position')->get();
+
+        return [
+            'current' => $current ? [
+                'id' => $current->id,
+                'song_id' => $current->song_id,
+                'title' => $current->song->title,
+                'artist' => $current->song->artist,
+                'youtube_url' => $current->song->youtube_url,
+                'video_id' => $this->extractYouTubeId($current->song->youtube_url),
+                'added_by' => $current->added_by,
+            ] : null,
+            'queue' => $queue->map(fn($item) => [
+                'id' => $item->id,
+                'title' => $item->song->title,
+                'artist' => $item->song->artist,
+                'position' => $item->position,
+                'added_by' => $item->added_by,
+            ]),
+        ];
+    }
+
+    public function leaderboard(Request $request, Room $room): JsonResponse
+    {
+        $scores = QueueItem::forRoom($room)
+            ->whereNotNull('score')
+            ->where('status', 'completed')
+            ->get()
+            ->groupBy('added_by')
+            ->map(function ($items, $user) {
+                return [
+                    'user' => $user,
+                    'score' => $items->sum('score'),
+                    'songs' => $items->count(),
+                ];
+            })
+            ->sortByDesc('score')
+            ->values();
+
+        return response()->json($scores);
+    }
+
+    private function extractYouTubeId(string $url): ?string
+    {
+        parse_str(parse_url($url, PHP_URL_QUERY), $params);
+        return $params['v'] ?? null;
+    }
+}

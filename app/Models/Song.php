@@ -10,21 +10,7 @@ class Song extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['song_number', 'title', 'artist', 'youtube_url'];
-
-    protected static function boot(): void
-    {
-        parent::boot();
-
-        static::creating(function (Song $song) {
-            $song->song_number = static::max('song_number') + 1;
-        });
-    }
-
-    public function scopeAlphabetical($query): void
-    {
-        $query->orderBy('title');
-    }
+    protected $fillable = ['title', 'artist', 'youtube_url'];
 
     public function queueItems(): HasMany
     {
