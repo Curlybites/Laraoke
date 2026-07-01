@@ -335,7 +335,7 @@
 
 {{-- QR Panel (slides in from right, shared both views) --}}
 <div id="qrModalOverlay" class="fixed inset-0 z-50 opacity-0 pointer-events-none transition-all duration-400">
-    <div class="absolute inset-0 bg-black/30 backdrop-blur-sm cursor-pointer" onclick="closeQRModal()"></div>
+    <div class="absolute inset-0 bg-black/30 cursor-pointer" onclick="closeQRModal()"></div>
     <div id="qrModalContent" class="absolute right-0 top-0 h-full w-[340px] max-w-[85vw] glass-elevated rounded-none translate-x-full transition-transform duration-400 cursor-default flex flex-col" onclick="event.stopPropagation()">
         <div class="flex-1 flex flex-col items-center justify-center px-7 py-10">
             <button type="button" onclick="closeQRModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-white/30 hover:text-white hover:bg-white/10 transition-all duration-200 cursor-pointer">
