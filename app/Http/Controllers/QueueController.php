@@ -111,13 +111,6 @@ class QueueController extends Controller
 
     public function next(Request $request, Room $room): RedirectResponse|JsonResponse
     {
-        if (!$this->isHost($request, $room)) {
-            if ($this->isAjax($request)) {
-                return response()->json(['error' => 'Only the host can skip songs.'], 403);
-            }
-            return back()->with('error', 'Only the host can skip songs.');
-        }
-
         $current = QueueItem::playing()->forRoom($room)->first();
 
         if ($current) {

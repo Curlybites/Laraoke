@@ -484,14 +484,9 @@ function updateGuestNowPlaying(current) {
             thumb.onerror = function () { this.style.display = 'none'; };
         }
 
-        const skipBtn = document.getElementById('guest-skip-my-song');
+        const skipBtn = document.getElementById('guest-skip-btn');
         if (skipBtn) {
-            const myName = getGuestName();
-            if (myName && current.added_by === myName) {
-                skipBtn.classList.remove('hidden');
-            } else {
-                skipBtn.classList.add('hidden');
-            }
+            skipBtn.classList.remove('hidden');
         }
     } else {
         card.classList.add('hidden');
@@ -798,24 +793,21 @@ window.closeQRModal = function () {
     const overlay = document.getElementById('qrModalOverlay');
     const content = document.getElementById('qrModalContent');
     if (!overlay) return;
-    overlay.classList.add('opacity-0');
-    if (content) {
-        content.classList.remove('scale-100');
-        content.classList.add('scale-90');
-    }
-    setTimeout(() => overlay.classList.add('pointer-events-none'), 400);
+    content?.classList.add('translate-x-full');
+    setTimeout(() => {
+        overlay.classList.add('opacity-0', 'pointer-events-none');
+    }, 400);
 };
 
-function openQRModal() {
+window.openQRModal = function () {
     const overlay = document.getElementById('qrModalOverlay');
     const content = document.getElementById('qrModalContent');
     if (!overlay || !content) return;
     overlay.classList.remove('pointer-events-none', 'opacity-0');
     requestAnimationFrame(() => {
-        content.classList.remove('scale-90');
-        content.classList.add('scale-100');
+        content.classList.remove('translate-x-full');
     });
-}
+};
 
 function initCopyLink() {
     const btn = document.getElementById('btn-copy-link');
@@ -1285,7 +1277,7 @@ function initEventListeners() {
     document.getElementById('btn-show-qr')?.addEventListener('click', openQRModal);
     initCopyLink();
 
-    document.getElementById('guest-skip-my-song')?.addEventListener('click', function () {
+    document.getElementById('guest-skip-btn')?.addEventListener('click', function () {
         const roomCode = getRoomCode();
         if (roomCode) ajaxPost(`/r/${roomCode}/queue/next`, { _token: getCSRFToken() }, () => afterAction());
     });

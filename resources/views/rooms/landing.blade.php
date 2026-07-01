@@ -95,8 +95,8 @@
 
         {{-- Header --}}
         <header class="flex justify-between items-center py-5 px-6 md:px-10 max-w-[1400px] mx-auto w-full">
-            <span class="text-lg md:text-xl font-light tracking-[0.15em] uppercase text-white/80 select-none">
-                <span class="text-green-400 font-normal">Lara</span>oke
+            <span class="text-lg md:text-xl  tracking-[0.15em] uppercase text-white/80 select-none font-bold">
+                <span class="text-green-400 ">Lara</span>oke
             </span>
             <nav class="flex items-center gap-6 md:gap-8 text-xs md:text-sm font-semibold uppercase tracking-widest text-white/40">
                 <a href="#" class="nav-link">Features</a>

@@ -185,47 +185,40 @@
     </div>
 </div>
 
-{{-- QR Modal --}}
-<div id="qrModalOverlay" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-2xl opacity-0 pointer-events-none transition-all duration-400 cursor-pointer" onclick="closeQRModal()">
-    <div id="qrModalContent" class="relative glass-elevated rounded-2xl p-8 text-center max-w-[280px] w-full mx-4 transform scale-90 transition-transform duration-400 cursor-default" onclick="event.stopPropagation()">
-        <button type="button" onclick="closeQRModal()" class="absolute top-3 right-3 w-7 h-7 rounded-full bg-white/5 flex items-center justify-center text-white/30 hover:text-white hover:bg-white/10 transition-all duration-200 cursor-pointer">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M18 6L6 18M6 6l12 12"/>
-            </svg>
-        </button>
-
-        <div class="w-11 h-11 rounded-2xl bg-green-500/10 flex items-center justify-center mx-auto mb-4 ring-1 ring-white/[0.04]">
-            <svg class="w-5 h-5 text-green-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                <path d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
-            </svg>
-        </div>
-
-        <p class="text-xs font-medium text-white/40 uppercase tracking-[0.15em] mb-1">Scan to Join</p>
-        <p class="font-bitcount text-xl tracking-[0.15em] text-green-400 mb-6">{{ $room->code }}</p>
-
-        <div class="relative inline-flex mb-5">
-            <div class="absolute inset-0 -m-3 rounded-2xl bg-green-500/20 blur-2xl animate-breathe pointer-events-none"></div>
-            <div id="qrcode" class="relative bg-white rounded-xl p-2 shadow-xl shadow-black/40 flex justify-center"></div>
-        </div>
-
-        <p class="text-[10px] text-white/20">Point your camera at the QR code</p>
-    </div>
-</div>
-
 @else
 {{-- =========== GUEST VIEW =========== --}}
 <div class="flex flex-col" style="height:100vh;background:var(--color-surface)">
 
     {{-- Header --}}
     <header class="glass flex items-center justify-between px-4 py-3 shrink-0 rounded-none border-b border-white/[0.04] border-t-0 border-l-0 border-r-0">
-        <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/[0.06]">
-            <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
-            <span class="font-bold text-sm text-white/70">Room <span class="text-green-400">{{ $room->code }}</span></span>
+        <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/[0.06]">
+                <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+                <span class="font-bold text-sm text-white/70">Room <span class="text-green-400">{{ $room->code }}</span></span>
+            </div>
+            @if(session('room_nickname'))
+            <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-green-500/10 border border-green-500/20">
+                <svg class="w-3 h-3 text-green-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                </svg>
+                <span class="text-xs font-semibold text-green-400 truncate max-w-[120px]">{{ session('room_nickname') }}</span>
+            </div>
+            @endif
         </div>
-        <a href="{{ route('rooms.landing') }}"
-           class="press-effect px-3 py-1.5 glass rounded-lg text-xs text-white/50 hover:text-white transition-all duration-200 no-underline">
-            Leave
-        </a>
+        <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="openQRModal()"
+                    class="press-effect px-2.5 py-1.5 glass rounded-lg text-xs text-white/50 hover:text-white transition-all duration-200 flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+                </svg>
+                <span class="hidden sm:inline">QR</span>
+            </button>
+            <a href="{{ route('rooms.landing') }}"
+               class="press-effect px-3 py-1.5 glass rounded-lg text-xs text-white/50 hover:text-white transition-all duration-200 no-underline shrink-0">
+                Leave
+            </a>
+        </div>
     </header>
 
     {{-- Main content --}}
@@ -266,8 +259,9 @@
                 <div id="guest-now-title" class="text-sm font-bold text-white truncate"></div>
                 <div id="guest-now-added" class="text-xs text-white/60 truncate"></div>
             </div>
-            <button type="button" id="guest-skip-my-song" class="hidden relative shrink-0 px-3 py-1.5 rounded-full text-xs font-bold text-white cursor-pointer press-effect" style="background:rgba(0,0,0,0.25);border:none">
-                <svg class="w-4 h-4 inline mr-1" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+            <button type="button" id="guest-skip-btn"
+                    class="relative shrink-0 px-3 py-1.5 rounded-full text-xs font-bold text-white cursor-pointer press-effect flex items-center gap-1.5" style="background:rgba(0,0,0,0.25);border:none">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
                 Skip
             </button>
         </div>
@@ -335,6 +329,41 @@
     </div>
 </div>
 @endif
+
+{{-- QR Panel (slides in from right, shared both views) --}}
+<div id="qrModalOverlay" class="fixed inset-0 z-50 opacity-0 pointer-events-none transition-all duration-400">
+    <div class="absolute inset-0 bg-black/30 backdrop-blur-sm cursor-pointer" onclick="closeQRModal()"></div>
+    <div id="qrModalContent" class="absolute right-0 top-0 h-full w-[340px] max-w-[85vw] glass-elevated rounded-none translate-x-full transition-transform duration-400 cursor-default flex flex-col" onclick="event.stopPropagation()">
+        <div class="flex-1 flex flex-col items-center justify-center px-7 py-10">
+            <button type="button" onclick="closeQRModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-white/30 hover:text-white hover:bg-white/10 transition-all duration-200 cursor-pointer">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 6L6 18M6 6l12 12"/>
+                </svg>
+            </button>
+
+            <div class="w-12 h-12 rounded-2xl bg-green-500/10 flex items-center justify-center mb-5 ring-1 ring-white/[0.04]">
+                <svg class="w-5 h-5 text-green-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+                </svg>
+            </div>
+
+            <p class="text-xs font-medium text-white/40 uppercase tracking-[0.15em] mb-1">Scan to Join</p>
+            <p class="font-bitcount text-xl tracking-[0.15em] text-green-400 mb-7">{{ $room->code }}</p>
+
+            <div class="relative inline-flex mb-6">
+                <div class="absolute inset-0 -m-3 rounded-2xl bg-green-500/20 blur-2xl animate-breathe pointer-events-none"></div>
+                <div id="qrcode" class="relative bg-white rounded-xl p-2 shadow-xl shadow-black/40 flex justify-center"></div>
+            </div>
+
+            <p class="text-[10px] text-white/20 text-center">Point your camera at the QR code</p>
+        </div>
+
+        <div class="shrink-0 px-7 py-4 border-t border-white/[0.04] flex items-center gap-2">
+            <span class="text-[10px] text-white/20">Room:</span>
+            <span class="font-mono text-xs font-bold tracking-[0.25em] text-green-400/80">{{ $room->code }}</span>
+        </div>
+    </div>
+</div>
 
 {{-- Celebration modal --}}
 @include('partials.score-modal')
