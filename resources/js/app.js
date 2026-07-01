@@ -647,7 +647,8 @@ function initEcho(roomCode) {
                 updateQueue(data);
             })
             .listen('RoomClosed', () => {
-                window.location.href = '/?closed=1';
+                localStorage.setItem('room_closed', '1');
+                window.location.href = '/';
             });
 
         echo.connector.pusher.connection.bind('connected', function () {
