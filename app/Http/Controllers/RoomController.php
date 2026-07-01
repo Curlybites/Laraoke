@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\RoomClosed;
 use App\Models\Room;
 use App\Models\QueueItem;
 use Illuminate\Http\JsonResponse;
@@ -120,6 +121,23 @@ class RoomController extends Controller
             ->values();
 
         return response()->json($scores);
+    }
+
+    public function close(Request $request, Room $room): RedirectResponse|JsonResponse
+    {
+        if (session()->getId() !== $room->host_session) {
+            if ($request->wantsJson()) {
+                return response()->json(['error' => 'Unauthorized.'], 403);
+            }
+            return redirect()->route('rooms.landing')->with('error', 'Only the host can close the room.');
+        }
+
+        broadcast(new RoomClosed($room));
+
+        $room->queueItems()->delete();
+        $room->delete();
+
+        return redirect()->route('rooms.landing')->with('success', 'Room closed.');
     }
 
     private function extractYouTubeId(string $url): ?string

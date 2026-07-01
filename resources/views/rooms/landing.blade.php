@@ -106,6 +106,11 @@
         </header>
 
         {{-- Flash messages --}}
+        @if (request()->query('closed'))
+            <div class="max-w-[1400px] mx-auto w-full px-6 mb-2">
+                <div class="px-4 py-3 bg-yellow-500/10 border border-yellow-500/20 rounded-xl text-yellow-400 text-sm text-center animate-fade-slide-down">The room has been closed by the host.</div>
+            </div>
+        @endif
         @if (session('success'))
             <div class="max-w-[1400px] mx-auto w-full px-6 mb-2">
                 <div class="px-4 py-3 bg-green-500/10 border border-green-500/20 rounded-xl text-green-400 text-sm text-center animate-fade-slide-down">{{ session('success') }}</div>
@@ -259,5 +264,18 @@
         </footer>
     </div>
 
+{{-- Auto-dismiss flash messages after 2s --}}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('[class*="animate-fade-slide-down"]').forEach(function (el) {
+        setTimeout(function () {
+            el.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(-10px)';
+            setTimeout(function () { el.remove(); }, 300);
+        }, 2000);
+    });
+});
+</script>
 </body>
 </html>

@@ -23,6 +23,7 @@ Route::get('/api/youtube/search', [YouTubeController::class, 'search'])->name('y
 // Scoring
 Route::post('/r/{room:code}/queue/{queueItem}/rate', [QueueController::class, 'rate'])->name('rooms.queue.rate');
 Route::get('/r/{room:code}/leaderboard', [RoomController::class, 'leaderboard'])->name('rooms.leaderboard');
+Route::post('/r/{room:code}/close', [RoomController::class, 'close'])->name('rooms.close');
 
 // Popular songs
 Route::get('/api/popular-songs', [YouTubeController::class, 'popular'])->name('youtube.popular');

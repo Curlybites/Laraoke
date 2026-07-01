@@ -645,6 +645,9 @@ function initEcho(roomCode) {
             .listen('QueueUpdated', (data) => {
                 updatePlayer(data);
                 updateQueue(data);
+            })
+            .listen('RoomClosed', () => {
+                window.location.href = '/?closed=1';
             });
 
         echo.connector.pusher.connection.bind('connected', function () {
