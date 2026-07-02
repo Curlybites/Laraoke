@@ -24,7 +24,7 @@
 
             </nav>
             <div class="p-4 border-t border-white/5">
-                <p class="text-[10px] text-white/20">Laraoke v2.0</p>
+                <p class="text-[10px] text-white/20">Laraoke v1.0</p>
             </div>
         </aside>
 

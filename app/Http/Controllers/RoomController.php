@@ -140,6 +140,27 @@ class RoomController extends Controller
         return redirect()->route('rooms.landing')->with('success', 'Room closed.');
     }
 
+    public function support(): View
+    {
+        return view('rooms.support');
+    }
+
+    public function supportSubmit(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
+            'message' => 'required|string|max:5000',
+        ]);
+
+        $subject = 'Bug Report from ' . $request->name;
+        $body = "Name: {$request->name}\nEmail: {$request->email}\n\n{$request->message}";
+
+        $mailto = 'mailto:anthony.esquilona09@gmail.com?subject=' . rawurlencode($subject) . '&body=' . rawurlencode($body);
+
+        return redirect()->away($mailto);
+    }
+
     private function extractYouTubeId(string $url): ?string
     {
         parse_str(parse_url($url, PHP_URL_QUERY), $params);

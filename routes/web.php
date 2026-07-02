@@ -28,4 +28,10 @@ Route::post('/r/{room:code}/close', [RoomController::class, 'close'])->name('roo
 // Popular songs
 Route::get('/api/popular-songs', [YouTubeController::class, 'popular'])->name('youtube.popular');
 
+// Pages
+Route::view('/features', 'rooms.features')->name('features');
+Route::view('/faq', 'rooms.faq')->name('faq');
+Route::get('/support', [RoomController::class, 'support'])->name('support');
+Route::post('/support', [RoomController::class, 'supportSubmit'])->name('support.submit');
+
 

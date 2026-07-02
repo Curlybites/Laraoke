@@ -99,9 +99,9 @@
                 <span class="text-green-400 ">Lara</span>oke
             </span>
             <nav class="flex items-center gap-6 md:gap-8 text-xs md:text-sm font-semibold uppercase tracking-widest text-white/40">
-                <a href="#" class="nav-link">Features</a>
-                <a href="#" class="nav-link">FAQ</a>
-                <a href="mailto:hello@laraoke.app?subject=Contact" class="nav-link">Contact</a>
+                <a href="{{ route('features') }}" class="nav-link">Features</a>
+                <a href="{{ route('faq') }}" class="nav-link">FAQ</a>
+                <a href="{{ route('support') }}" class="nav-link">Contact</a>
             </nav>
         </header>
 
@@ -256,7 +256,7 @@
             <div class="flex gap-6 text-xs md:text-sm text-white/30">
                 <a href="#" class="nav-link text-white/30 hover:text-green-400 transition-colors">Privacy</a>
                 <a href="#" class="nav-link text-white/30 hover:text-green-400 transition-colors">Terms</a>
-                <a href="mailto:hello@laraoke.app?subject=Support" class="nav-link text-white/30 hover:text-green-400 transition-colors">Support</a>
+                <a href="{{ route('support') }}" class="nav-link text-white/30 hover:text-green-400 transition-colors">Support</a>
             </div>
         </footer>
     </div>
